@@ -1,0 +1,136 @@
+x-base: &base
+  working_dir: "${WORK_DIR:?}"
+  environment:
+    TZ: "${HOST_TZ:?}"
+  cap_drop:
+    - ALL
+  security_opt:
+    - "no-new-privileges:true"
+  init: true
+  stdin_open: true
+  tty: true
+
+x-args: &args
+  HOST_USER: "${HOST_USER:?}"
+  HOST_UID: "${HOST_UID:?}"
+  HOST_GID: "${HOST_GID:?}"
+  HOST_GROUP: "${HOST_GROUP:?}"
+  DAILY_CACHE_KEY: "${DAILY_CACHE_KEY:?}"
+
+# Each host setting is mounted at two paths: the container home, and the same path as on the host.
+# The latter resolves absolute paths and symbolic links in the settings that point to these mounted settings.
+x-volumes:
+  gitconfig: &gitconfig
+    type: bind
+    source: "${HOME:?}/.gitconfig"
+    target: "/agentbox/home/.gitconfig"
+    read_only: true
+    bind:
+      create_host_path: false
+  gitconfig-host-path: &gitconfig-host-path
+    type: bind
+    source: "${HOME:?}/.gitconfig"
+    target: "${HOME:?}/.gitconfig"
+    read_only: true
+    bind:
+      create_host_path: false
+  agents: &agents
+    type: bind
+    source: "${HOME:?}/.agents"
+    target: "/agentbox/home/.agents"
+    read_only: true
+    bind:
+      create_host_path: false
+  agents-host-path: &agents-host-path
+    type: bind
+    source: "${HOME:?}/.agents"
+    target: "${HOME:?}/.agents"
+    read_only: true
+    bind:
+      create_host_path: false
+  workdir: &workdir
+    type: bind
+    source: "${WORK_DIR:?}"
+    target: "${WORK_DIR:?}"
+    bind:
+      create_host_path: false
+
+services:
+  claude:
+    <<: *base
+    build:
+      context: .
+      target: claude
+      args: *args
+    volumes:
+      - *gitconfig
+      - *gitconfig-host-path
+      - *agents
+      - *agents-host-path
+      - *workdir
+      - type: bind
+        source: "${HOME:?}/.claude"
+        target: "/agentbox/home/.claude"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/.claude"
+        target: "${HOME:?}/.claude"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/.claude.json"
+        target: "/agentbox/home/.claude.json"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/.claude.json"
+        target: "${HOME:?}/.claude.json"
+        bind:
+          create_host_path: false
+
+  codex:
+    <<: *base
+    build:
+      context: .
+      target: codex
+      args: *args
+    volumes:
+      - *gitconfig
+      - *gitconfig-host-path
+      - *agents
+      - *agents-host-path
+      - *workdir
+      - type: bind
+        source: "${HOME:?}/.codex"
+        target: "/agentbox/home/.codex"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/.codex"
+        target: "${HOME:?}/.codex"
+        bind:
+          create_host_path: false
+
+  antigravity:
+    <<: *base
+    build:
+      context: .
+      target: antigravity
+      args: *args
+    volumes:
+      - *gitconfig
+      - *gitconfig-host-path
+      - *agents
+      - *agents-host-path
+      - *workdir
+      - type: bind
+        source: "${HOME:?}/.gemini"
+        target: "/agentbox/home/.gemini"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${HOME:?}/.gemini"
+        target: "${HOME:?}/.gemini"
+        bind:
+          create_host_path: false
